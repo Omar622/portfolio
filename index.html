@@ -64,7 +64,7 @@
         <div class="node" data-go="me">
           <h2><em class="za">Me &amp; why work with me</em></h2>
           <p class="card-proofs"><span>Led Shipping to production: 100+ carriers in one place</span><span>Moved live tenants to a new write flow with 0 writes lost</span><span>Intern to Engineer II in 15 months</span></p>
-          <span class="open"><a href="#me">Zoom in →</a></span>
+          <span class="open"><a href="#me">Open Me →</a></span>
         </div>
         <div class="node" data-go="experience">
           <h2>Experience</h2>
@@ -75,7 +75,7 @@
             <a data-slide="internships" href="#experience/internships" style="--h:198"><span>2022</span><span><em class="za">CodeScalers, Bld.ai</em> · Interns</span></a>
             <a data-slide="icpc" href="#experience/icpc" style="--h:180"><span>2020</span><span><em class="za">ICPC</em> · competitive programming</span></a>
           </div>
-          <span class="open"><a href="#experience">Zoom in →</a></span>
+          <span class="open"><a href="#experience">Open Experience →</a></span>
         </div>
         <div class="node" data-go="projects">
           <h2>Side projects</h2>
@@ -89,7 +89,7 @@
             <a data-slide="taraweeh" href="#projects/taraweeh" style="--h:262"><span><em class="za">Taraweeh Cutter</em> <small>· audio splitter</small></span></a>
             <a data-slide="portfolio" href="#projects/portfolio" style="--h:240"><span><em class="za">This portfolio</em> <small>· the site you are on</small></span></a>
           </div>
-          <span class="open"><a href="#projects">Zoom in →</a></span>
+          <span class="open"><a href="#projects">Open Side projects →</a></span>
         </div>
       </div>
       <footer class="title-block">
@@ -106,12 +106,16 @@
       <div class="tabs">
         <a class="tab" href="#me" data-tab="me">Me</a>
         <a class="tab" href="#experience" data-tab="experience">Experience</a>
-        <a class="tab" href="#projects" data-tab="projects">Side projects</a>
+        <a class="tab" href="#projects" data-tab="projects"><span class="wide">Side projects</span><span class="narrow">Projects</span></a>
       </div>
-      <span class="counter" id="counter" hidden></span>
+      <button class="counter" id="counter" type="button" aria-haspopup="dialog" aria-controls="picker" hidden></button>
+      <dialog class="picker" id="picker" aria-labelledby="picker-title">
+        <div class="picker-head"><h2 id="picker-title"></h2><button class="picker-x" type="button" aria-label="Close">✕</button></div>
+        <ol class="picker-list" id="picker-list"></ol>
+      </dialog>
       <span class="spacer"></span>
       <div class="top-cta">
-        <a class="btn primary" href="https://drive.google.com/file/d/1r85ZXUksjI5byBYaV6MJXl2HqAMHLS8f/view" target="_blank" rel="noopener">Resume ↗</a>
+        <a class="btn primary" href="https://drive.google.com/file/d/1r85ZXUksjI5byBYaV6MJXl2HqAMHLS8f/view" target="_blank" rel="noopener"><span class="wide">Resume</span><span class="narrow">CV</span> ↗</a>
         <a class="btn copy-email" href="mailto:omaramin622@gmail.com" data-email="omaramin622@gmail.com" title="Opens your mail app and copies the address">Email me</a>
       </div>
     </nav>
@@ -164,7 +168,7 @@
               <div><dt>Decision</dt><dd>One flow for every carrier. Where a carrier's API is missing something, our code fills the gap, so operators follow the same steps for every carrier.</dd></div>
             </dl>
           </div>
-          <div><p class="label" style="color:var(--slide-soft);margin-bottom:8px">My work cycle at Acksession</p><div class="flow steps"><span data-i="0">requirement</span><i>→</i><span data-i="1">refine</span><i>→</i><span data-i="2">research</span><i>→</i><span data-i="3">split on agents</span><i>→</i><span data-i="4">review &amp; test</span><i>→</i><span data-i="5">release</span><i>→</i><span data-i="6">feedback</span></div></div>
+          <div class="phone-hide"><p class="label" style="color:var(--slide-soft);margin-bottom:8px">My work cycle at Acksession</p><div class="flow steps"><span data-i="0">requirement</span><i>→</i><span data-i="1">refine</span><i>→</i><span data-i="2">research</span><i>→</i><span data-i="3">split on agents</span><i>→</i><span data-i="4">review &amp; test</span><i>→</i><span data-i="5">release</span><i>→</i><span data-i="6">feedback</span></div></div>
           <div class="chips"><span class="chip">Python</span><span class="chip">Django</span><span class="chip">PostgreSQL</span><span class="chip">GCP</span><span class="chip">React</span><span class="chip">Claude</span></div>
           <p class="hint">Scroll or press ↓ for the next one · 5 in total</p>
         </div>
@@ -227,7 +231,7 @@
             <li>Built a background job that flags unsafe photos.</li>
             <li>Moved shared reference data (companies, cities) used by several services to a new store: copied it, switched the readers, then dropped the old copy.</li>
           </ul>
-          <div><p class="label" style="color:var(--slide-soft);margin-bottom:8px">What I built at AtenTEC, in order</p><div class="flow steps"><span data-i="0">compress photos</span><i>→</i><span data-i="1">moderate in background</span><i>→</i><span data-i="2">rewrite NestJS → Go</span><i>→</i><span data-i="3">stress test</span></div></div>
+          <div class="phone-hide"><p class="label" style="color:var(--slide-soft);margin-bottom:8px">What I built at AtenTEC, in order</p><div class="flow steps"><span data-i="0">compress photos</span><i>→</i><span data-i="1">moderate in background</span><i>→</i><span data-i="2">rewrite NestJS → Go</span><i>→</i><span data-i="3">stress test</span></div></div>
           <div class="chips"><span class="chip">Go</span><span class="chip">Gin</span><span class="chip">GCP</span><span class="chip">TypeScript</span><span class="chip">NestJS</span><span class="chip">MongoDB</span><span class="chip">MySQL</span><span class="chip">Docker</span></div>
         </div>
         <div class="art-wrap">
@@ -255,7 +259,7 @@
             <div><h3>Bld.ai</h3><span class="era">Aug – Nov 2022 · remote</span><p>React and Django features in a full-stack team.</p>
               <div class="chips"><span class="chip">React</span><span class="chip">Django</span></div></div>
           </div>
-          <div><p class="label" style="color:var(--slide-soft);margin-bottom:8px">My PR cycle as an intern</p><div class="flow steps"><span data-i="0">learning</span><i>→</i><span data-i="1">writing code</span><i>→</i><span data-i="2">in review</span><i>→</i><span data-i="3">fixing</span><i>→</i><span data-i="4">approved</span><i>→</i><span data-i="5">merged</span></div></div>
+          <div class="phone-hide"><p class="label" style="color:var(--slide-soft);margin-bottom:8px">My PR cycle as an intern</p><div class="flow steps"><span data-i="0">learning</span><i>→</i><span data-i="1">writing code</span><i>→</i><span data-i="2">in review</span><i>→</i><span data-i="3">fixing</span><i>→</i><span data-i="4">approved</span><i>→</i><span data-i="5">merged</span></div></div>
         </div>
         <div class="art-wrap">
           <canvas class="art" data-art="internships" data-bg="#011e1f" data-raise="#002d2e" data-accent="#50dfe3" data-dim="#1c989c" data-ink="#ecf8f8" data-soft="#abcccc" aria-hidden="true"></canvas>
@@ -281,7 +285,7 @@
             <li>ACPC regional finalist four times in a row.</li>
             <li>Technical Head of ICPC Mansoura: led 40+ organizers, trained 300+ students.</li>
           </ul>
-          <div><p class="label" style="color:var(--slide-soft);margin-bottom:8px">My contests</p><div class="flow steps"><span data-i="0">ECPC 2022</span><span data-i="1">IEEEXtreme 2022</span><span data-i="2">ACPC · 4 years in a row</span></div></div>
+          <div class="phone-hide"><p class="label" style="color:var(--slide-soft);margin-bottom:8px">My contests</p><div class="flow steps"><span data-i="0">ECPC 2022</span><span data-i="1">IEEEXtreme 2022</span><span data-i="2">ACPC · 4 years in a row</span></div></div>
           <div class="links end-links"><span class="end-note">That's the last one.</span><a href="https://drive.google.com/file/d/1r85ZXUksjI5byBYaV6MJXl2HqAMHLS8f/view" target="_blank" rel="noopener">Resume ↗</a><a class="copy-email" href="mailto:omaramin622@gmail.com" data-email="omaramin622@gmail.com" title="Opens your mail app and copies the address">Email me</a><a href="https://www.linkedin.com/in/omar-abdelghani" target="_blank" rel="noopener">LinkedIn ↗</a></div>
         </div>
         <div class="art-wrap">
@@ -338,7 +342,7 @@
             <li>Opened tasks for gaps nobody had asked for, like error tracking and logs.</li>
           </ul>
           <div><p class="label" style="color:var(--slide-soft);margin-bottom:8px">How it works</p><div class="flow steps"><span data-i="0">deposit with InstaPay</span><i>→</i><span data-i="1">review · one approval wins</span><i>→</i><span data-i="2">wallet credited</span><i>→</i><span data-i="3">buy gold · no overdraw</span></div></div>
-          <div class="links"><span class="todo">Private repo</span></div>
+          <div class="links"><span class="todo private">Private repo</span></div>
           <div class="chips"><span class="chip">NestJS</span><span class="chip">Prisma</span><span class="chip">PostgreSQL</span><span class="chip">Paymob</span><span class="chip">Firebase</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span></div>
         </div>
         <div class="art-wrap">
@@ -364,7 +368,7 @@
             <li>Wrote the Claude skills and rules that keep our agents' work aligned.</li>
           </ul>
           <div><p class="label" style="color:var(--slide-soft);margin-bottom:8px">How it works</p><div class="flow steps"><span data-i="0">write instructions</span><i>→</i><span data-i="1">support</span><i>→</i><span data-i="2">sales</span><i>→</i><span data-i="3">onboarding</span><i>→</i><span data-i="4">actions</span></div></div>
-          <div class="links"><span class="todo">Private repo · in progress</span></div>
+          <div class="links"><span class="todo private">Private repo · in progress</span></div>
           <div class="chips"><span class="chip">React</span><span class="chip">TanStack Query</span><span class="chip">NestJS</span><span class="chip">Drizzle</span><span class="chip">PostgreSQL</span><span class="chip">Gemini</span><span class="chip">Docker</span><span class="chip">Claude</span></div>
         </div>
         <div class="art-wrap">

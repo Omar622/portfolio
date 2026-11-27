@@ -257,7 +257,8 @@ $$('.node').forEach(n => n.addEventListener('click', e => {
   location.hash = n.dataset.go! + (row ? '/' + row.dataset.slide : '');
 }));
 $('#back').addEventListener('click', () => { location.hash = 'paper'; });
-addEventListener('keydown', e => { if (e.key === 'Escape' && current !== 'paper') location.hash = 'paper'; });
+// Escape in the open slide picker closes the picker only.
+addEventListener('keydown', e => { if (e.key === 'Escape' && current !== 'paper' && !$<HTMLDialogElement>('#picker').open) location.hash = 'paper'; });
 
 // ---------- Slide rail ----------
 // On a slide the header takes that slide's colours, so it reads as part of the page, not a frame around it.
@@ -270,28 +271,46 @@ function paintBar(slide: HTMLElement | null) {
   slide ? bar.style.setProperty('--bar-line', `color-mix(in srgb, ${slide.style.getPropertyValue('--s-ink')} 18%, transparent)`) : bar.style.removeProperty('--bar-line');
 }
 
+// The slide picker: the counter opens a list of the view's slides. It stands in for the rail where the rail is hidden.
+const picker = $<HTMLDialogElement>('#picker'), pickerList = $('#picker-list');
+counter.addEventListener('click', () => { picker.showModal(); $('[aria-current="true"]', pickerList)?.focus(); });
+$('.picker-x', picker).addEventListener('click', () => picker.close());
+picker.addEventListener('click', e => { if (e.target === picker) picker.close(); });
+
 let railIO: IntersectionObserver | null = null;
 function buildRail(name: View, slide?: string) {
   railIO?.disconnect();
   const view = $('#view-' + name), slides = $$('.slide', view);
+  const goTo = (i: number) => {
+    slides[i].scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+    $('h2', slides[i])?.focus({ preventScroll: true });
+  };
   rail.hidden = !slides.length;
   rail.replaceChildren(...slides.map((s, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), dot = document.createElement('span'), txt = document.createElement('span');
     b.type = 'button'; b.setAttribute('aria-label', s.dataset.rail!);
     dot.className = 'dot'; txt.className = 'txt'; txt.textContent = s.dataset.rail!;
     b.append(dot, txt); li.append(b);
-    b.addEventListener('click', () => {
-      slides[i].scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
-      $('h2', slides[i])?.focus({ preventScroll: true });
-    });
+    b.addEventListener('click', () => goTo(i));
     return li;
   }));
-  const btns = $$('button', rail);
+  const tab = $(`.tab[data-tab="${name}"]`);
+  $('#picker-title').textContent = ($('.wide', tab) ?? tab).textContent;
+  pickerList.replaceChildren(...slides.map((s, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = s.dataset.rail!;
+    b.addEventListener('click', () => { picker.close(); goTo(i); });
+    li.append(b);
+    return li;
+  }));
+  const btns = $$('button', rail), picks = $$('button', pickerList);
   counter.hidden = !slides.length;
   const mark = (i: number) => {
     btns.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    picks.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     paintBar(slides[i] ?? null);
-    counter.textContent = `${i + 1} / ${slides.length}`;
+    counter.textContent = `${i + 1}/${slides.length}`;
+    counter.setAttribute('aria-label', `Slide ${i + 1} of ${slides.length}. Show all slides`);
   };
   mark(Math.max(0, slides.findIndex(s => s.id === `s-${slide}`)));
   railIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(slides.indexOf(e.target as HTMLElement)); }), { root: view, threshold: .55 });
