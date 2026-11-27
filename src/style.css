@@ -218,7 +218,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 560px) {
   .topbar { flex-wrap: nowrap; gap: 4px; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
   .topbar .back { padding-inline: 0; min-width: 40px; justify-content: center; }
-  .counter { padding-inline: 6px; }
+  .counter { padding-inline: 4px; }
   .topbar .back-txt { display: none; }
   /* The Me card repeats these proofs, so phones skip them and reach the cards on the first screen. */
   .hero .role { display: none; }
@@ -227,8 +227,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .narrow { display: inline; }
   .email-line { flex-basis: 100%; text-align: left; }
   .tabs { flex-wrap: nowrap; gap: 0; }
-  .tab { padding: 6px 6px; white-space: nowrap; }
+  .tab { padding: 6px 4px; white-space: nowrap; }
   .top-cta .btn { padding-inline: 8px; }
+  .top-cta .ext { display: none; }
 }
 .view { overflow-y: auto; overflow-x: hidden; min-height: 0; outline: none; }
 
