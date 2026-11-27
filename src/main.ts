@@ -223,10 +223,29 @@ async function zoomOut(view: View) {
   back.focus({ preventScroll: true });
 }
 
+// Switching tabs: the new page's colour grows as a circle from the tab that was tapped, over the old page,
+// then the content fades in. It echoes the zoom from the overview, which grows from the tapped card.
+const REVEAL = 300;
 async function swap(name: View, slide?: string) {
   const view = $('#view-' + name);
-  showView(name, slide);
-  if (!reduced()) await view.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' }).finished;
+  if (!document.startViewTransition) {
+    showView(name, slide);
+    if (!reduced()) await view.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' }).finished;
+    return;
+  }
+  if (reduced()) { await document.startViewTransition(() => showView(name, slide)).finished.catch(() => {}); return; }
+  const kids = [...view.children] as HTMLElement[];
+  const vt = document.startViewTransition(() => { showView(name, slide); kids.forEach(k => { k.style.opacity = '0'; }); });
+  try {
+    await vt.ready;
+    const t = $(`.tab[data-tab="${name}"]`).getBoundingClientRect(), x = t.left + t.width / 2, y = t.top + t.height / 2;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: REVEAL, easing: 'cubic-bezier(.3, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' });
+    await vt.finished;
+  } catch { /* transition skipped: the page is already shown */ }
+  kids.forEach(k => { k.style.opacity = ''; });
+  await Promise.all(kids.map(k => k.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' }).finished));
 }
 
 async function go(r: Route) {

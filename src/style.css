@@ -494,3 +494,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .btn, .tab, .topbar .back, .counter, .links a, .email-line { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; }
   .deep summary, .art-btn, .art-tag { min-height: 44px; box-sizing: border-box; }
 }
+
+/* Tab switch (swap() in main.ts): the new page is clipped to a growing circle over the old one, which stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .15s; }
+}
