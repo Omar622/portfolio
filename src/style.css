@@ -40,7 +40,9 @@
     color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
+/* .shell: inside the zoomed views it is always night, in both themes. Slides keep near tints of this navy
+   (same lightness, low chroma), so a tab or slide change is felt but never flips light to dark. */
+:root[data-theme="dark"], .shell {
   --desk: #050f23; --paper: #0e192e; --grid: #16243c; --grid-major: #21304c;
   --ink: #f1f5fe; --ink-soft: #b8c5db; --line: #677b9e; --accent: #aac8ff; --accent-ink: #0e192e;
   --mark: #2e4b83; --surface: #19263f;
@@ -178,7 +180,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 /* ---------- Shell: zoomed-in views ---------- */
-.shell { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); position: relative; }
+.shell { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); position: relative; color: var(--ink); }
 .shell.opening { position: fixed; inset: 0; z-index: 20; background: var(--surface); transform-origin: 0 0; will-change: transform, opacity; }
 .zoom-title { position: fixed; inset: 0; z-index: 21; pointer-events: none; transform-origin: 0 0; will-change: transform, opacity; }
 .stage.zooming .node { transition: none; }
@@ -493,12 +495,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (pointer: coarse) {
   .btn, .tab, .topbar .back, .counter, .links a, .email-line { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; }
   .deep summary, .art-btn, .art-tag { min-height: 44px; box-sizing: border-box; }
-}
-
-/* Tab switch (swap() in main.ts): the new page is clipped to a growing circle over the old one, which stays still. */
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .15s; }
 }
