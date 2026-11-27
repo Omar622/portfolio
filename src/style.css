@@ -248,7 +248,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .me-head h2 { font-size: var(--step-3); font-weight: 800; max-width: 22ch; }
 .me-head p { color: var(--ink-soft); margin-top: 12px; max-width: 62ch; font-size: var(--step-1); }
-.proofs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* The two lead cards take half a row each; the other four share one row. */
+.proofs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.proof.big { grid-column: span 2; }
+.proof.big h3 { font-size: var(--step-2); }
+.proof.big p { font-size: 1.05rem; }
 .proof { background: var(--surface); border: 1.5px solid var(--ink); border-radius: 6px; padding: 18px; display: grid; gap: 8px; align-content: start; }
 .proof h3 { font-size: var(--step-1); font-weight: 700; }
 .proof p { color: var(--ink-soft); font-size: .95rem; }
@@ -259,6 +263,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 860px) { .proofs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
   .proofs { grid-template-columns: minmax(0, 1fr); }
+  .proof.big { grid-column: auto; }
   .me-head { grid-template-columns: minmax(0, 1fr); }
   /* height:auto, or the img's height attribute wins over aspect-ratio and stretches the photo into an oval. */
   .stamp { width: 96px; height: auto; }
