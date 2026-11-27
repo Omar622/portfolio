@@ -1,7 +1,7 @@
 import { clamp, ctx2d, ease, hexA, kit, OK, palette, region, smooth, type SceneFactory } from './kit'
 
 // This portfolio: the overview page, zooming into a slide, its scene playing, the scene tests at three
-// screen sizes, then the Docker image served by nginx.
+// screen sizes, then the GitHub Actions deploy to GitHub Pages.
 export const portfolio: SceneFactory = (cv) => {
   const c = ctx2d(cv);
   const P = palette(cv), BG = P.bg, AC = P.accent, DIM = P.dim, INK = P.ink, SOFT = P.soft;
@@ -11,7 +11,7 @@ export const portfolio: SceneFactory = (cv) => {
   const starts = STAGES.map((_, i) => STAGES.slice(0, i).reduce((a, b) => a + b, 0));
   const CARDS = ["Me & why", "Experience", "Side projects"];
   const SIZES: [string, number][] = [["1440 × 806", 1.6], ["900 × 700", 1.25], ["390 × 760", .55]];
-  const SHIP = ["pnpm test && build", "Docker image", "nginx", "200 OK"];
+  const SHIP = ["push to main", "pnpm test", "pnpm build", "GitHub Pages"];
 
   let W = 0, H = 0, TR = 0, X0 = 0, span = 0, y0 = 0, wh = 0, t = 0;
 
@@ -84,9 +84,9 @@ export const portfolio: SceneFactory = (cv) => {
         x += w + gap;
       });
       const n = Math.min(3, Math.floor(clamp((local(3) - .9) / 1.1 + 1, 0, 3)));
-      K.label(`${n * 12} of 36 passed`, ix, iy + ih - 4, "left", n === 3 ? OK : SOFT, 10, 500);
+      K.label(`${n * 13} of 39 passed`, ix, iy + ih - 4, "left", n === 3 ? OK : SOFT, 10, 500);
     } else {
-      K.label("SHIP", ix, iy + 8, "left", SOFT, 9);
+      K.label("SHIP · GitHub Actions", ix, iy + 8, "left", SOFT, 9);
       const bw = Math.min(150, (iw - 30) / 2), rows = SHIP.length, rh = (ih - 40) / rows;
       SHIP.forEach((n, i) => {
         const y = iy + 26 + i * rh, x = ix + (i % 2) * (iw - bw), on = local(4) > i * .9, last = i === rows - 1;
