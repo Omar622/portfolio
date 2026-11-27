@@ -9,7 +9,14 @@ export const portfolio: SceneFactory = (cv) => {
   const STAGES = [3.5, 2.5, 5, 4.5, 4.5];
   const END = STAGES.reduce((a, b) => a + b, 0);
   const starts = STAGES.map((_, i) => STAGES.slice(0, i).reduce((a, b) => a + b, 0));
-  const CARDS = ["Me & why", "Experience", "Side projects"];
+  // The overview cards as the real page shows them: title, rows, and the Open link.
+  type Row = [string, string, string?];
+  const CARDS: { title: string, open: string, rows: Row[] }[] = [
+    { title: "Me & why", open: "Open Me →", rows: [["·", "100+ carriers"], ["·", "0 writes lost"], ["·", "Intern → II"]] },
+    { title: "Experience", open: "Open Experience →", rows: [["2026", "Acksession"], ["2024", "Luciq"], ["2023", "AtenTEC"], ["2022", "Interns"], ["2020", "ICPC"]] },
+    { title: "Side projects", open: "Open Side projects →", rows: [["", "Focal Point", "#ffb48a"], ["", "Gold", "#f4bc69"], ["", "Agentii", "#f2abef"], ["", "Catalyst", "#ffa9d2"],
+      ["", "Nexus", "#d8b6fe"], ["", "CP toolkit", "#c0c0fe"], ["", "Taraweeh", "#a9c8ff"], ["", "This portfolio"]] },
+  ];
   const SIZES: [string, number][] = [["1440 × 806", 1.6], ["900 × 700", 1.25], ["390 × 760", .55]];
   const SHIP = ["push to main", "pnpm test", "pnpm build", "GitHub Pages"];
 
@@ -20,6 +27,12 @@ export const portfolio: SceneFactory = (cv) => {
   const local = (i: number) => t - starts[i];
 
   type Rect = [number, number, number, number];
+  // The middle card is wider, as on the real page (1 : 1.25 : 1).
+  function cardRects(ix: number, iw: number, iy: number, ih: number): Rect[] {
+    const unit = (iw - 20) / 3.25, cy = iy + 58, ch = Math.min(ih - 64, 160);
+    let x = ix;
+    return [1, 1.25, 1].map(f => { const r: Rect = [x, cy, unit * f, ch]; x += unit * f + 10; return r; });
+  }
   const lerp = (a: Rect, b: Rect, k: number): Rect => a.map((v, i) => v + (b[i] - v) * k) as Rect;
 
   function miniSlide([x, y, w, h]: Rect, play: number, a = 1) {
@@ -54,21 +67,43 @@ export const portfolio: SceneFactory = (cv) => {
     const s = stage();
 
     if (s === 0) {
-      K.label("DESIGN DOC · OVERVIEW", ix, iy + 8, "left", SOFT, 9);
-      c.fillStyle = hexA(INK, .85); c.fillRect(ix, iy + 20, iw * .45, 10);
-      const cw = (iw - 20) / 3, cy = iy + 50, ch = Math.min(ih - 60, 150);
-      CARDS.forEach((n, i) => {
-        const x = ix + i * (cw + 10), hot = i === 2 && local(0) > 2.2;
+      // Header: the page label, Resume and Email on the right, then the name and title.
+      const ew = 44, rw = 64, by = iy - 3;
+      c.beginPath(); c.roundRect(ix + iw - ew, by, ew, 16, 3); c.strokeStyle = hexA(SOFT, .5); c.stroke();
+      K.label("Email", ix + iw - ew / 2, by + 11.5, "center", INK, 9);
+      c.beginPath(); c.roundRect(ix + iw - ew - 6 - rw, by, rw, 16, 3); c.fillStyle = AC; c.fill();
+      K.label("Resume ↗", ix + iw - ew - 6 - rw / 2, by + 11.5, "center", BG, 9);
+      K.label("PORTFOLIO · UPDATED NOV 2026", ix, iy + 9, "left", SOFT, 9, 400, iw - ew - rw - 18);
+      K.text("Omar Abdelghani", ix, iy + 32, "left", INK, 15, 700, iw);
+      K.text("Backend & product engineer", ix, iy + 47, "left", SOFT, 10.5, 400, iw);
+
+      const cards = cardRects(ix, iw, iy, ih);
+      CARDS.forEach((card, i) => {
+        const [x, cy, cw, ch] = cards[i], hot = i === 2 && local(0) > 2.2;
         c.beginPath(); c.roundRect(x, cy, cw, ch, 5); c.fillStyle = hot ? hexA(AC, .12) : BG; c.fill(); c.strokeStyle = hot ? AC : hexA(AC, .3); c.stroke();
-        K.text(n, x + 8, cy + 20, "left", INK, 10, 600, cw - 16);
-        for (let k = 0; k < 4; k++) { c.fillStyle = hexA(SOFT, .3); c.fillRect(x + 8, cy + 34 + k * 12, (cw - 16) * (k % 2 ? .6 : .85), 3); }
-        K.label("Zoom in →", x + cw - 8, cy + ch - 10, "right", hot ? AC : DIM, 8.5);
+        K.text(card.title, x + 8, cy + 18, "left", INK, 11, 600, cw - 16);
+        // Rows that do not fit above the Open link end in "…".
+        const room = Math.max(0, Math.floor((ch - 52) / 13)), rows = card.rows.length > room ? card.rows.slice(0, Math.max(0, room - 1)) : card.rows;
+        rows.forEach(([lead, name, dot], r) => {
+          const y = cy + 34 + r * 13;
+          let nx = x + 8;
+          if (lead) { K.label(lead, nx, y, "left", SOFT, 9); nx += lead === "·" ? 9 : 31; }
+          if (lead !== "·") { c.beginPath(); c.arc(nx + 2.5, y - 3.5, 2.5, 0, 7); c.fillStyle = dot ?? AC; c.fill(); nx += 9; }
+          K.text(name, nx, y, "left", SOFT, 10, 400, x + cw - 8 - nx);
+        });
+        if (rows.length < card.rows.length && room > 0) K.label("…", x + 8, cy + 34 + rows.length * 13, "left", SOFT, 9);
+        // The real link: a dashed rule, then "Open … →", shortened when the card is narrow.
+        const ly = cy + ch - 20;
+        c.strokeStyle = hexA(SOFT, .35); c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x + 8, ly); c.lineTo(x + cw - 8, ly); c.stroke(); c.setLineDash([]);
+        const open = card.open.length * 6.6 <= cw - 16 ? card.open : "Open →";
+        K.label(open, x + cw - 8, cy + ch - 7, "right", hot ? AC : DIM, 9);
       });
-      const tx = ix + 2 * (cw + 10) + cw * .7, ty = cy + ch - 14, k = smooth(.6, 2.2, local(0));
+      const [hx, hy, hw, hh] = cards[2];
+      const tx = hx + hw * .7, ty = hy + hh - 12, k = smooth(.6, 2.2, local(0));
       const px = ix + iw * .3 + (tx - ix - iw * .3) * k, py = iy + ih * .2 + (ty - iy - ih * .2) * k;
       c.beginPath(); c.moveTo(px, py); c.lineTo(px + 9, py + 11); c.lineTo(px + 4, py + 11); c.lineTo(px, py + 15); c.closePath(); c.fillStyle = INK; c.fill();
     } else if (s === 1 || s === 2) {
-      const cw = (iw - 20) / 3, from: Rect = [ix + 2 * (cw + 10), iy + 50, cw, Math.min(ih - 60, 150)], to: Rect = [ix, iy, iw, ih];
+      const from = cardRects(ix, iw, iy, ih)[2], to: Rect = [ix, iy, iw, ih];
       const k = s === 1 ? ease(clamp(local(1) / STAGES[1], 0, 1)) : 1;
       miniSlide(lerp(from, to, k), s === 2 ? local(2) / STAGES[2] : 0);
       if (s === 2) K.label("scene plays · step chips follow it", ix + 8, iy + ih - 8, "left", SOFT, 9);
