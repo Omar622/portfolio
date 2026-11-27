@@ -223,8 +223,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   /* The Me card repeats these proofs, so phones skip them and reach the cards on the first screen. */
   .hero .role { display: none; }
   .top-cta .copy-email { display: none; }
-  .wide { display: none; }
-  .narrow { display: inline; }
   .email-line { flex-basis: 100%; text-align: left; }
   .tabs { flex-wrap: nowrap; gap: 0; }
   .tab { padding: 6px 4px; white-space: nowrap; }
@@ -232,6 +230,55 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .top-cta .ext { display: none; }
 }
 .view { overflow-y: auto; overflow-x: hidden; min-height: 0; outline: none; }
+
+/* ---------- Phone nav ---------- */
+/* On phones the header moves to the bottom, in thumb reach. The top keeps only the slide name.
+   The bar slides away while reading down and comes back on any scroll up (see main.ts). */
+.ic, .home-txt, .strip { display: none; }
+@media (max-width: 700px) {
+  .wide { display: none; }
+  .narrow { display: inline; }
+  .strip {
+    display: block; margin: 0; padding: 8px max(16px, env(safe-area-inset-left, 0px));
+    font-family: var(--f-mono); font-size: .75rem; letter-spacing: .04em; color: var(--ink-soft);
+    background: var(--paper); border-bottom: 1px solid var(--bar-line, var(--line));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .shell { grid-template-rows: auto minmax(0, 1fr); }
+  .shell .view { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .topbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 8;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0;
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    border-bottom: 0; border-top: 1px solid var(--bar-line, var(--line));
+    background: var(--paper);
+    transition: transform .25s ease;
+  }
+  nav.topbar .btn.copy-email { display: none; }
+  .shell.bar-away .topbar { transform: translateY(100%); }
+  .tabs, .top-cta { display: contents; }
+  .topbar .spacer, .topbar .arrow, .topbar .back-txt, .top-cta .copy-email, .top-cta .ext { display: none; }
+  .ic { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .home-txt { display: inline; }
+  nav.topbar .back, nav.topbar .tab, nav.topbar .btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 60px; padding: 0; border: 0; border-radius: 0; background: none;
+    font-family: var(--f-body); font-size: .7rem; font-weight: 500; color: var(--ink-soft); white-space: nowrap;
+  }
+  nav.topbar .tab[aria-current="page"] { color: var(--ink); background: none; box-shadow: inset 0 2px 0 var(--accent); }
+  /* Resume is the one filled slot: the main action, under the right thumb. */
+  nav.topbar .btn.primary { margin: 8px 6px; min-height: 44px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); }
+  .top-cta .btn.primary .ic { width: 18px; height: 18px; }
+  .counter {
+    position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(100% + 12px);
+    min-height: 44px; padding: 0 14px; border-radius: 22px;
+    background: var(--surface); color: var(--ink); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .counter::after { content: "▴"; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .topbar { transition: none; }
+}
 
 /* ---------- Me ---------- */
 .me {

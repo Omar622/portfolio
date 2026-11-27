@@ -174,6 +174,7 @@ function scrollToSlide(view: HTMLElement, slide?: string) {
 }
 
 function showView(name: View, slide?: string) {
+  shell.classList.remove('bar-away');
   VIEWS.forEach(v => { $('#view-' + v).hidden = v !== name; });
   $$('.tab').forEach(t => t.toggleAttribute('aria-current', false));
   $(`.tab[data-tab="${name}"]`)?.setAttribute('aria-current', 'page');
@@ -181,6 +182,7 @@ function showView(name: View, slide?: string) {
   const view = $('#view-' + name);
   $$<HTMLCanvasElement>('canvas.art', view).forEach(drawArt);
   scrollToSlide(view, slide);
+  lastTop = view.scrollTop;
 }
 
 async function zoomIn(view: View, slide?: string) {
@@ -263,14 +265,18 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && current !== 'paper'
 // ---------- Slide rail ----------
 // On a slide the header takes that slide's colours, so it reads as part of the page, not a frame around it.
 // It re-maps the landing tokens the header is built from. The Me page keeps the landing colours.
-const bar = $('.topbar'), counter = $('#counter');
+const bar = $('.topbar'), strip = $('#strip'), counter = $('#counter');
+const painted = [bar, strip];
 const BAR_TOKENS: [string, string][] = [['--paper', '--s-bg'], ['--surface', '--s-raise'], ['--grid', '--s-raise'], ['--grid-major', '--s-raise'],
   ['--ink', '--s-ink'], ['--ink-soft', '--s-soft'], ['--line', '--s-soft'], ['--accent', '--s-accent'], ['--accent-ink', '--s-bg']];
 let barSlide: HTMLElement | null = null;
 function paintBar(slide: HTMLElement | null) {
   barSlide = slide;
-  BAR_TOKENS.forEach(([to, from]) => slide ? bar.style.setProperty(to, slide.style.getPropertyValue(from)) : bar.style.removeProperty(to));
-  slide ? bar.style.setProperty('--bar-line', `color-mix(in srgb, ${slide.style.getPropertyValue('--s-ink')} 18%, transparent)`) : bar.style.removeProperty('--bar-line');
+  strip.textContent = slide?.getAttribute('aria-label') ?? 'Me';
+  painted.forEach(el => {
+    BAR_TOKENS.forEach(([to, from]) => slide ? el.style.setProperty(to, slide.style.getPropertyValue(from)) : el.style.removeProperty(to));
+    slide ? el.style.setProperty('--bar-line', `color-mix(in srgb, ${slide.style.getPropertyValue('--s-ink')} 18%, transparent)`) : el.style.removeProperty('--bar-line');
+  });
   blend();
 }
 
@@ -296,7 +302,7 @@ function blend() {
     `color-mix(in oklab, ${slides[i].style.getPropertyValue(token)} ${Math.round((1 - k) * 100)}%, ${slides[j].style.getPropertyValue(token)})`;
   shell.style.setProperty('--blend-bg', mix('--s-bg'));
   shell.style.setProperty('--blend-accent', mix('--s-accent'));
-  BLEND_BAR.forEach(([to, from]) => bar.style.setProperty(to, mix(from)));
+  BLEND_BAR.forEach(([to, from]) => { const c = mix(from); painted.forEach(el => el.style.setProperty(to, c)); });
   const at = t < .5 ? i : j;
   if (at !== blendIndex) { blendIndex = at; markSlide(at); }
 }
@@ -304,6 +310,17 @@ const queueBlend = () => { if (!blendFrame && BLEND.matches) blendFrame = reques
 $$('.view.snap').forEach(v => v.addEventListener('scroll', queueBlend, { passive: true }));
 addEventListener('resize', queueBlend);
 BLEND.addEventListener('change', () => paintBar(barSlide));
+
+// The phone bar (CSS, max-width 700px) slides away while reading down and comes back on any scroll up,
+// or when a key moves focus into it.
+let lastTop = 0;
+$$('.view').forEach(v => v.addEventListener('scroll', () => {
+  const d = v.scrollTop - lastTop;
+  if (Math.abs(d) < 8) return;
+  shell.classList.toggle('bar-away', d > 0 && v.scrollTop > 80);
+  lastTop = v.scrollTop;
+}, { passive: true }));
+bar.addEventListener('focusin', () => shell.classList.remove('bar-away'));
 
 // The slide picker: the counter opens a list of the view's slides. It stands in for the rail where the rail is hidden.
 const picker = $<HTMLDialogElement>('#picker'), pickerList = $('#picker-list');
