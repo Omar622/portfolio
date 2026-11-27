@@ -266,10 +266,44 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && current !== 'paper'
 const bar = $('.topbar'), counter = $('#counter');
 const BAR_TOKENS: [string, string][] = [['--paper', '--s-bg'], ['--surface', '--s-raise'], ['--grid', '--s-raise'], ['--grid-major', '--s-raise'],
   ['--ink', '--s-ink'], ['--ink-soft', '--s-soft'], ['--line', '--s-soft'], ['--accent', '--s-accent'], ['--accent-ink', '--s-bg']];
+let barSlide: HTMLElement | null = null;
 function paintBar(slide: HTMLElement | null) {
+  barSlide = slide;
   BAR_TOKENS.forEach(([to, from]) => slide ? bar.style.setProperty(to, slide.style.getPropertyValue(from)) : bar.style.removeProperty(to));
   slide ? bar.style.setProperty('--bar-line', `color-mix(in srgb, ${slide.style.getPropertyValue('--s-ink')} 18%, transparent)`) : bar.style.removeProperty('--bar-line');
+  blend();
 }
+
+// ---------- Colour blend ----------
+// Up to 1100px there is no snap, so two slides share the screen. Instead of each slide painting its own colour,
+// the view and the header take one colour, mixed between the two slides around the middle of the screen.
+const BLEND = matchMedia('(max-width: 1100px)');
+const BLEND_BAR: [string, string][] = [['--paper', '--s-bg'], ['--surface', '--s-raise'], ['--grid', '--s-raise'], ['--grid-major', '--s-raise'], ['--accent', '--s-accent']];
+let blendFrame = 0, blendIndex = -1;
+function blend() {
+  blendFrame = 0;
+  const view = $$('.view.snap').find(v => !v.hidden), slides = view ? $$('.slide', view) : [];
+  if (!view || !slides.length || !BLEND.matches) { shell.style.removeProperty('--blend-bg'); shell.style.removeProperty('--blend-accent'); return; }
+  // The edge between two slides nearest the middle of the screen drives the mix. It goes from 0 to 1
+  // while that edge crosses the middle half of the screen.
+  const mid = view.getBoundingClientRect().top + view.clientHeight / 2;
+  let j = Math.min(1, slides.length - 1), y = Infinity;
+  slides.forEach((s, k) => { const d = s.getBoundingClientRect().top - mid; if (k && Math.abs(d) < Math.abs(y)) { j = k; y = d; } });
+  const i = Math.max(0, j - 1);
+  const t = j === i ? 0 : Math.min(1, Math.max(0, .5 - y / (view.clientHeight / 2)));
+  const k = reduced() ? Math.round(t) : t * t * (3 - 2 * t);
+  const mix = (token: string) =>
+    `color-mix(in oklab, ${slides[i].style.getPropertyValue(token)} ${Math.round((1 - k) * 100)}%, ${slides[j].style.getPropertyValue(token)})`;
+  shell.style.setProperty('--blend-bg', mix('--s-bg'));
+  shell.style.setProperty('--blend-accent', mix('--s-accent'));
+  BLEND_BAR.forEach(([to, from]) => bar.style.setProperty(to, mix(from)));
+  const at = t < .5 ? i : j;
+  if (at !== blendIndex) { blendIndex = at; markSlide(at); }
+}
+const queueBlend = () => { if (!blendFrame && BLEND.matches) blendFrame = requestAnimationFrame(blend); };
+$$('.view.snap').forEach(v => v.addEventListener('scroll', queueBlend, { passive: true }));
+addEventListener('resize', queueBlend);
+BLEND.addEventListener('change', () => paintBar(barSlide));
 
 // The slide picker: the counter opens a list of the view's slides. It stands in for the rail where the rail is hidden.
 const picker = $<HTMLDialogElement>('#picker'), pickerList = $('#picker-list');
@@ -278,6 +312,7 @@ $('.picker-x', picker).addEventListener('click', () => picker.close());
 picker.addEventListener('click', e => { if (e.target === picker) picker.close(); });
 
 let railIO: IntersectionObserver | null = null;
+let markSlide: (i: number) => void = () => {};
 function buildRail(name: View, slide?: string) {
   railIO?.disconnect();
   const view = $('#view-' + name), slides = $$('.slide', view);
@@ -312,8 +347,10 @@ function buildRail(name: View, slide?: string) {
     counter.textContent = `${i + 1}/${slides.length}`;
     counter.setAttribute('aria-label', `Slide ${i + 1} of ${slides.length}. Show all slides`);
   };
+  markSlide = mark; blendIndex = -1;
   mark(Math.max(0, slides.findIndex(s => s.id === `s-${slide}`)));
-  railIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(slides.indexOf(e.target as HTMLElement)); }), { root: view, threshold: .55 });
+  // Up to 1100px a slide can be taller than the screen and never reach .55, so blend() marks the slide instead.
+  railIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !BLEND.matches) mark(slides.indexOf(e.target as HTMLElement)); }), { root: view, threshold: .55 });
   slides.forEach(s => railIO!.observe(s));
 }
 

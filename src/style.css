@@ -404,10 +404,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .art-tag-wrap:hover .art-tip, .art-tag:focus-visible + .art-tip { opacity: 1; visibility: visible; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @media (max-width: 1100px) {
-  .snap { scroll-snap-type: none; }
-  .slide { display: flex; flex-direction: column; align-items: stretch; height: auto !important; min-height: 0; }
+  /* Without snap two slides share the screen, so the view paints one colour that blends between them (see blend() in main.ts). */
+  .snap {
+    scroll-snap-type: none;
+    background:
+      radial-gradient(circle at 100% 0, color-mix(in srgb, var(--blend-accent, transparent) 18%, transparent), transparent 70vmax)
+      var(--blend-bg, var(--paper));
+  }
+  .slide { display: flex; flex-direction: column; align-items: stretch; height: auto !important; min-height: 0; background: transparent; }
   .slide::before { display: none; }
-  .rail { display: none; }
+  .topbar { transition: none; }
+  .rail { display: grid; gap: 6px; right: 4px; pointer-events: none; }
+  .rail .txt { display: none; }
+  .rail .dot { width: 4px; height: 14px; border-radius: 2px; border: 0; background: color-mix(in srgb, var(--s-ink, #fff) 25%, transparent); }
+  .rail button[aria-current="true"] .dot { background: var(--blend-accent); }
   .art-wrap { position: relative; inset: auto; height: 40vh; min-height: 500px; border-top: 1px solid var(--slide-line); }
   .art-bar { left: 16px; right: 16px; top: 10px; max-width: none; justify-content: flex-start; }
   .art-tip { right: auto; left: 0; }
