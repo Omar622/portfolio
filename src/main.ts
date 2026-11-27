@@ -249,8 +249,11 @@ function fromHash(): Route {
   return (VIEWS as string[]).includes(v) ? { view: v as View, slide: slide || undefined } : { view: 'paper' };
 }
 addEventListener('hashchange', () => go(fromHash()));
+// Touch screens never show the row highlight, so a tap on a row opens the whole card from its first slide.
+const touch = matchMedia('(hover: none)');
 $$('.node').forEach(n => n.addEventListener('click', e => {
-  const row = (e.target as Element).closest<HTMLElement>('[data-slide]');
+  let row = (e.target as Element).closest<HTMLElement>('[data-slide]');
+  if (row && touch.matches) { e.preventDefault(); row = null; }
   location.hash = n.dataset.go! + (row ? '/' + row.dataset.slide : '');
 }));
 $('#back').addEventListener('click', () => { location.hash = 'paper'; });
